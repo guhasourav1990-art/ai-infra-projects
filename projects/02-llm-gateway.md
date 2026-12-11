@@ -1,6 +1,6 @@
 # 02. LLM gateway: one front door for every model
 
-> **Status: 🎯 designed, not built.** Numbers are design targets or labelled assumptions.
+> **Status: phases 1 to 6 built and tested in [`gateway/`](../gateway/README.md); phase 7 configured, not yet run.** Numbers in this guide are design targets; the measured ones are in the gateway README.
 
 ## The problem
 

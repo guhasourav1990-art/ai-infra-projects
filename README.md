@@ -1,6 +1,6 @@
 # ai-infra-projects
 
-In-depth guides to the **AI infrastructure and AI development lifecycle (AIDLC)** projects behind a modern platform. Each guide explains **the problem it solves, how it makes infrastructure easier, the architecture in diagrams, a phased build plan, failure modes, trade-offs, and how to talk about it in a design review or an interview.**
+A **working LLM gateway** ([`gateway/`](gateway/README.md): run it with `docker compose up`) and in-depth guides to the **AI infrastructure and AI development lifecycle (AIDLC)** projects behind a modern platform. Each guide explains **the problem it solves, how it makes infrastructure easier, the architecture in diagrams, a phased build plan, failure modes, trade-offs, and how to talk about it in a design review or an interview.**
 
 > Original and generic. Every guide is **🎯 designed, not built** unless its status line says otherwise: these are projects to build and learn from, and the repository says so openly. Numbers are design targets or clearly labelled assumptions, never measured results.
 
@@ -96,9 +96,10 @@ Use [TEMPLATE.md](TEMPLATE.md) to add a new one. `scripts/check.sh` verifies eve
 
 | Guide | Written | Built | Evidence |
 |---|---|---|---|
-| 01 to 08 | ✅ | 🎯 | Diagrams parse; structure checked by `scripts/check.sh`; nothing implemented or benchmarked |
+| 02 LLM gateway | ✅ | ✅ phases 1–6 | [`gateway/`](gateway/README.md): 19 tests in CI, live failover run, overhead measured once (p95 +15.6 ms on a 2-vCPU VM) |
+| 01, 03 to 08 | ✅ | 🎯 | Diagrams parse; structure checked by `scripts/check.sh`; not implemented |
 
-The first buildable milestones are small and local: a gateway pass-through (02), a small model on a local cluster (03), and a retrieval index over a handful of runbooks (05). Each guide's phase 1 says what "done" looks like.
+Next buildable milestones, small and local: route the gateway to a small model on a local cluster (02 phase 7 and 03), then a retrieval index over a handful of runbooks (05). Each guide's phase 1 says what "done" looks like.
 
 ## License
 
