@@ -15,7 +15,7 @@ This is the built version of [guide 02](../projects/02-llm-gateway.md) (phases 1
 | Phase 5: a repeated deterministic prompt is answered without a provider call, per team | phase 5 tests | ✅ runs locally, ran in CI |
 | Phase 6: a prompt containing a fake credential never leaves; per-team model allow-list | phase 6 tests (4 credential shapes) | ✅ runs locally, ran in CI |
 | Gateway overhead under 20 ms at p95 | `bench/overhead.py`, see [Measured](#measured) | ✅ measured once, on one machine |
-| Phase 7: serve the same call from a self-hosted model | `local-llama` route to Ollama in `config.example.yaml` | 🎯 configured, not yet run |
+| Phase 7: serve the same call from a self-hosted model | `scripts/phase7.sh` (Ollama + `llama3.2:1b`) and `bench/real_model.py` | 🎯 runner written and tested against a streaming mock; not yet run on a real model |
 | Streaming responses | none | 🎯 not built: refused with a clear error |
 | Several replicas sharing limits and budgets | none | 🎯 not built: state is in memory (see [Limits of v0.1](#limits-of-v01)) |
 
@@ -47,7 +47,7 @@ curl -s localhost:8080/metrics | grep gateway_
 
 Without Docker: `pip install -e '.[dev]'`, start two mock providers with `MOCK_NAME=primary uvicorn llm_gateway.mock_provider:app --port 8001` (and `backup` on 8002), point a copy of the config at `127.0.0.1`, then `GATEWAY_CONFIG=<copy> uvicorn llm_gateway.app:app_from_env --factory --port 8080`.
 
-**A real local model:** `docker compose --profile ollama up --build`, then `docker compose exec ollama ollama pull llama3.2:1b`, and call model `local-llama`. Clients don't change, because Ollama and vLLM both speak the same API.
+**A real local model (phase 7):** with [Ollama](https://ollama.com) installed, run `./scripts/phase7.sh`. It pulls `llama3.2:1b` (about 1.3 GB, first run only), starts the gateway in front of it, makes one call, and benchmarks time to first token, decode speed and end-to-end latency direct and through the gateway. Results go to `bench/phase7-results.md`. With Docker instead: `docker compose --profile ollama up --build`, then `docker compose exec ollama ollama pull llama3.2:1b`, and call model `local-llama`. Clients don't change, because Ollama and vLLM both speak the same API.
 
 ## How a request flows
 
@@ -91,7 +91,7 @@ One run of `bench/overhead.py` on 2026-12-11: 1,000 requests per side, concurren
 
 - **Time inside the gateway's own code** (from `gateway_overhead_seconds`): 0.16 ms on average over 1,020 requests. Most of the end-to-end difference is the extra HTTP hop and JSON handling on a single worker.
 - **The p99 difference was negative** in this run, which only means p99 is noisy at this sample size. It's not a speed-up.
-- Not measured yet: time to first token and tokens per second with a real model (phase 7), and throughput with more than one worker.
+- Not measured yet: time to first token and tokens per second with a real model (run `scripts/phase7.sh`), and throughput with more than one worker.
 
 Reproduce: start the stack, then `python bench/overhead.py --gateway http://localhost:8080 --direct http://localhost:8001 --token demo-payments-token -n 1000 -c 10`.
 
@@ -116,6 +116,8 @@ gateway/
     mock_provider.py  fake OpenAI-compatible provider for tests and demos
   tests/              19 tests, one or more per "done when" line in the guide
   bench/overhead.py   gateway overhead benchmark
+  bench/real_model.py phase 7 benchmark: TTFT, decode speed, gateway on a real model
+  scripts/phase7.sh   one command: Ollama + model + gateway + benchmark
   config.example.yaml, Dockerfile, docker-compose.yml
 ```
 
