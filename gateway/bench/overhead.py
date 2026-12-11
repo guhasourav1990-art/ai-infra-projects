@@ -66,10 +66,14 @@ async def main():
     print("| Path | p50 ms | p95 ms | p99 ms | mean ms | requests/s |")
     print("|---|---|---|---|---|---|")
     for name, t, w in (("Direct to provider", d, dw), ("Through gateway", g, gw)):
-        print(f"| {name} | {pct(t, 50):.2f} | {pct(t, 95):.2f} | {pct(t, 99):.2f} "
-              f"| {statistics.mean(t) * 1000:.2f} | {len(t) / w:.0f} |")
-    print(f"| **Added by gateway** | {pct(g, 50) - pct(d, 50):.2f} | {pct(g, 95) - pct(d, 95):.2f} "
-          f"| {pct(g, 99) - pct(d, 99):.2f} | {(statistics.mean(g) - statistics.mean(d)) * 1000:.2f} | |")
+        print(
+            f"| {name} | {pct(t, 50):.2f} | {pct(t, 95):.2f} | {pct(t, 99):.2f} "
+            f"| {statistics.mean(t) * 1000:.2f} | {len(t) / w:.0f} |"
+        )
+    print(
+        f"| **Added by gateway** | {pct(g, 50) - pct(d, 50):.2f} | {pct(g, 95) - pct(d, 95):.2f} "
+        f"| {pct(g, 99) - pct(d, 99):.2f} | {(statistics.mean(g) - statistics.mean(d)) * 1000:.2f} | |"
+    )
 
 
 if __name__ == "__main__":
