@@ -1,0 +1,54 @@
+# Gateway configuration for the local demo (docker compose).
+# Team tokens are stored as sha256 hashes. The demo tokens are "demo-payments-token" and
+# "demo-search-token": demo values only. Make your own with:
+#   python -c "import hashlib,sys;print(hashlib.sha256(sys.argv[1].encode()).hexdigest())" <token>
+
+teams:
+  - name: payments
+    token_sha256: 8b922027243bcc5bc815474cbe81089b25b06e3b92fd3d0661fb6b453dbd8bdd
+    allowed_models: [chat-small, local-llama]
+    requests_per_minute: 120
+    daily_token_budget: 500000
+  - name: search
+    token_sha256: d3a120ee80909cd7ae94eec5a9bdb96b9f9664ee8938b164d3991c4e553c00be
+    allowed_models: [chat-small]
+    requests_per_minute: 10
+    daily_token_budget: 20000
+
+providers:
+  - name: primary
+    base_url: http://mock-primary:8001/v1
+  - name: backup
+    base_url: http://mock-backup:8002/v1
+  # Any OpenAI-compatible server works: Ollama, vLLM, or a hosted provider.
+  - name: ollama
+    base_url: http://ollama:11434/v1
+    timeout_seconds: 120
+  # Hosted example (key read from the environment, never from this file):
+  # - name: hosted
+  #   base_url: https://api.example-provider.com/v1
+  #   api_key_env: HOSTED_API_KEY
+
+models:
+  - name: chat-small
+    usd_per_1k_input: 0.15   # placeholder prices: set your own
+    usd_per_1k_output: 0.60
+    routes:
+      - { provider: primary, upstream_model: small-v1 }
+      - { provider: backup, upstream_model: small-v1 }
+  - name: local-llama
+    routes:
+      - { provider: ollama, upstream_model: "llama3.2:1b" }
+
+policy:
+  max_prompt_chars: 32000
+  block_secrets: true
+
+cache:
+  enabled: true
+  ttl_seconds: 300
+  max_entries: 1000
+
+breaker:
+  failure_threshold: 3
+  cooldown_seconds: 30
